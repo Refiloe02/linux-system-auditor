@@ -150,6 +150,39 @@ check_file_permissions() {
     printf '%s: %s | mode=%s | owner=%s\n' "$status" "$description" "$mode" "${owner:-unknown}"
 }
 
+check_disk_space(){
+    print_section "DISK SPACE ALERTS"
+
+    if ! command_exists df; then
+        printf 'df command is not available.\n'
+        return
+    fi
+
+    df -hP | awk 'NR > 1 {
+        usage = $5
+        gsub(/%/, "", usage)
+
+        if ($1 ~ /^tmpfs$/ || $1 ~ /^devtmpfs$/) {
+            next
+        }
+
+        printf "Filesystem: %s\n", $1
+        printf "Mount point: %s\n", $6
+        printf "Disk usage: %s%%\n", usage
+
+        if (usage >= 90) {
+            print "Status: CRITICAL - Disk space is running low!"
+        } else if (usage >= 80) {
+            print "Status: WARNING - Disk usage is high."
+        } else {
+            print "Status: NORMAL - Disk space is sufficient."
+        }
+
+        print "------------------------------"
+
+    }'
+}
+
 printf '%s\n' "========================================"
 printf '%s\n' "        LINUX SYSTEM AUDIT REPORT"
 printf '%s\n' "========================================"
@@ -165,12 +198,7 @@ printf 'Current user: %s\n' "$(id -un 2>/dev/null || printf 'Unavailable')"
 printf 'User ID and groups: %s\n' "$(id 2>/dev/null || printf 'Unavailable')"
 printf 'Uptime: %s\n' "$(uptime -p 2>/dev/null || uptime 2>/dev/null || printf 'Unavailable')"
 
-section "DISK USAGE"
-if command_exists df; then
-    df -hP
-else
-    printf 'df command is not available.\n'
-fi
+check_disk_space
 
 section "MEMORY USAGE"
 if command_exists free; then
