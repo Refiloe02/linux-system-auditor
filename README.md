@@ -2,51 +2,160 @@
 
 WTC-STXXSS84
 
-A Bash-based Linux system auditing tool that collects system information, monitors resource usage, checks selected file permissions, and generates a timestamped text report.
+A Bash-based Linux system auditing tool that collects system information, monitors disk space, checks basic file permissions and service statuses, and generates timestamped audit reports.
 
-The project is designed as a beginner-friendly practical exercise after completing the **Red Hat Enterprise Linux Technical Overview (RH024)** course.
+## About the Project
+
+Linux System Auditor is a command-line tool developed to put Linux administration and Bash scripting concepts into practice.
+
+The application uses existing Linux commands to collect information about a Linux system, perform basic checks, identify potential issues and generate a report that can be reviewed later.
+
+The project is designed as a practical learning exercise based on concepts introduced in the **Red Hat Enterprise Linux Technical Overview (RH024)** course.
 
 ## Features
 
-- Displays hostname, operating system, kernel version, current user, and uptime.
-- Reports disk and memory usage.
-- Lists logged-in users.
-- Displays network addresses and interfaces when the required tools are available.
-- Checks the status of selected services when `systemctl` is available.
-- Inspects permissions on important system files and directories.
-- Generates a timestamped report in the `reports/` directory.
-- Runs without changing system settings or requiring root privileges.
+### 1. System Information
+Collects basic information about the machine, including:
+- Hostname
+- Operating system and distribution
+- Kernel version
+- System architecture
+- Current user
+- User ID and groups
+- System uptime
 
-## Requirements
+### 2. Disk Space Monitoring and Alerts
+Monitors filesystem disk usage and evaluates usage percentages against predefined thresholds.
 
-- Bash 4 or newer is recommended.
-- A Linux distribution.
-- Common Linux utilities: `date`, `hostname`, `uname`, `df`, `who`, `id`, and `stat`.
-- Optional utilities: `free`, `ip`, `systemctl`.
+| Disk Usage | Status |
+|---|---|
+| Below 80% | NORMAL |
+| 80%–89% | WARNING |
+| 90% and above | CRITICAL |
 
-The script checks for optional commands and explains when information cannot be collected.
+The application displays alerts when disk usage reaches the warning or critical thresholds.
 
-## Project structure
+### 3. Memory Usage
+Displays available memory information using Linux memory utilities.
+
+Uses:
+- `free`
+- `/proc/meminfo` as a fallback
+
+### 4. User Information
+Displays:
+- Current user details
+- User ID
+- Group membership
+- Logged-in users
+
+### 5. Network Information
+Collects basic network information, including:
+- IP addresses
+- Network interfaces
+- Interface addresses
+
+Uses Linux networking commands such as `hostname` and `ip`.
+
+### 6. System Service Monitoring
+Checks the status of selected system services, including:
+- SSH / SSHD
+- NetworkManager
+
+Displays whether a service is active or whether it could not be found.
+
+### 7. Basic File Permission Checks
+Checks selected system files for certain potentially risky permissions.
+
+Files inspected:
+- `/etc/passwd`
+- `/etc/group`
+- `/etc/shadow`
+- `/etc/sudoers`
+
+Also displays permission information for:
+- `/etc`
+- `/home`
+- `/tmp`
+
+These are basic checks and are not intended to replace a comprehensive security assessment.
+
+### 8. Automatic Report Generation
+Generates a timestamped text report containing the collected system information and audit results.
+
+Reports are:
+- Displayed directly in the terminal.
+- Saved automatically in the `reports/` directory.
+- Named using the date and time of the audit.
+
+## Technologies and Tools
+
+| Technology / Tool | Purpose |
+|---|---|
+| Bash | Main scripting language |
+| Linux commands | System information and administration |
+| AWK | Processing disk usage information |
+| Git | Version control |
+| GitHub | Source code hosting |
+| Markdown | Project documentation |
+
+## Project Structure
 
 ```text
 linux-system-auditor/
-├── README.md
+│
 ├── auditor.sh
+│
+├── README.md
+│
 ├── .gitignore
+│
+├── LICENSE
+│
 ├── reports/
 │   └── .gitkeep
+│
 ├── screenshots/
 │   └── .gitkeep
+│
 └── docs/
     └── commands.md
 ```
 
-## Getting started
+### File Descriptions
+
+- `auditor.sh` – Main application containing the Bash script and auditing functions.
+- `README.md` – Project documentation.
+- `.gitignore` – Specifies files and directories Git should ignore.
+- `LICENSE` – MIT open-source licence.
+- `reports/` – Stores generated audit reports.
+- `screenshots/` – Reserved for project screenshots and demonstrations.
+- `docs/commands.md` – Explains the Linux commands used in the project.
+
+## Requirements
+
+Before running the application, make sure you have:
+
+- A Linux operating system.
+- Bash.
+- Standard Linux utilities such as `df`, `awk`, `stat`, `hostname`, `uname` and `id`.
+- Git (if cloning the repository).
+
+The application does not require administrator privileges (`sudo`) for its intended checks.
+
+Some information may be unavailable depending on the Linux distribution, installed utilities or user permissions.
+
+## Installation
 
 Clone the repository:
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/linux-system-auditor.git
+git clone https://github.com/Refiloe02/linux-system-auditor.git
+```
+
+Navigate into the project directory:
+
+```bash
 cd linux-system-auditor
 ```
 
@@ -56,97 +165,122 @@ Make the script executable:
 chmod +x auditor.sh
 ```
 
-Run the audit:
+## Usage
+
+Run the auditor:
 
 ```bash
 ./auditor.sh
 ```
 
-The report is saved in `reports/` with a date and time in its filename.
+The application performs its checks and generates a timestamped report.
 
-To see available options:
+### Available Options
+
+Display the help information:
 
 ```bash
 ./auditor.sh --help
 ```
 
-To choose a different report directory:
+Specify a custom directory for generated reports:
 
 ```bash
-./auditor.sh --output-dir /tmp/linux-audit-reports
+./auditor.sh --output-dir /path/to/reports
 ```
 
-## Example output
+## Example Output
 
-The exact values depend on the machine where the script is run.
+The following is an illustrative example of the disk space monitoring output:
 
 ```text
 ========================================
         LINUX SYSTEM AUDIT REPORT
 ========================================
 
-Generated: 2026-11-13 12:00:00
+[DISK SPACE ALERTS]
+----------------------------------------
+Filesystem: /dev/sda2
+Mount point: /
+Disk usage: 85%
+Status: WARNING - Disk usage is high.
+----------------------------------------
 
-[ SYSTEM INFORMATION ]
-Hostname: example-host
-Operating system: Fedora Linux
-Kernel: Linux 6.x.x
-Current user: learner
-Uptime: up 2 hours
-
-[ RESOURCE USAGE ]
-Filesystem information:
-...
-
-Memory information:
-...
-
-[ USER INFORMATION ]
-Current user details:
-...
-
-Logged-in users:
-...
-
-[ SECURITY PERMISSION CHECKS ]
-...
-
-========================================
 Audit complete.
+Report saved to: reports/linux_audit_20261128_120000.txt
 ========================================
 ```
 
-## Permission checks
+Actual results will depend on the system where the application is executed.
 
-The script performs a small set of read-only checks on important files and directories. It flags selected risky permission conditions, such as a world-readable `/etc/shadow` or a world-writable `/etc/passwd`.
+## Generated Reports
 
-These checks are educational indicators, not a complete security assessment. A result marked `REVIEW` should be investigated in the context of the distribution and its configuration.
+Each execution creates a new report inside the `reports/` directory.
 
-## Safety
+Example:
 
-- The script does not modify users, groups, permissions, services, packages, or network settings.
-- It does not attempt to exploit or access other systems.
-- It does not require `sudo` for its normal operation.
-- Some information may be unavailable to an unprivileged user or on a distribution that does not provide an optional command.
+```text
+reports/
+├── linux_audit_20261128_120000.txt
+├── linux_audit_20261128_130000.txt
+└── linux_audit_20261128_140000.txt
+```
 
-## What I learned
+Generated `.txt` reports are excluded from version control through `.gitignore`.
 
-This project provides practical experience with:
+## Safety and Limitations
 
-- Bash scripting and command-line utilities.
-- Linux filesystem navigation and permissions.
-- Reading system information.
-- Basic service and network inspection.
-- Generating reports and handling missing commands.
-- Using Git to track development.
+Linux System Auditor is designed to perform read-only checks.
 
-## Future improvements
+- It does not modify system configurations.
+- It does not change file permissions.
+- It does not delete files.
+- It does not automatically repair detected issues.
+- It does not require `sudo` for its intended functionality.
 
-- Add command-line options to select individual checks.
-- Export reports in CSV or JSON.
-- Add configurable thresholds for disk and memory usage.
-- Add automated tests for the Bash script.
+The permission checks are limited indicators and should not be interpreted as a complete security audit.
 
-## License
+Disk usage alerts use predefined thresholds of 80% and 90%. These thresholds are currently fixed in the script.
 
-This project is licensed under the MIT License. See [LICENSE](LICENSE).
+Some commands and services may differ between Linux distributions.
+
+## What I Learned
+
+Building this project helped me apply and strengthen my understanding of:
+
+- Linux fundamentals and command-line operations.
+- Bash scripting and shell execution.
+- Variables, functions and conditional statements.
+- Loops and command-line arguments.
+- Linux filesystem structure.
+- File ownership and permissions.
+- User and group management.
+- Disk and memory monitoring.
+- Basic network administration.
+- System services and `systemctl`.
+- Processing command output with AWK.
+- Generating reports and handling files.
+- Version control using Git.
+
+## Future Improvements
+
+Possible future enhancements include:
+
+- CPU and process monitoring.
+- Improved system log monitoring.
+- An interactive command-line menu.
+- JSON report export.
+- More configurable monitoring thresholds.
+- Automated audits using cron.
+- Additional Linux distribution support.
+- Automated tests for Bash functions.
+
+## Licence
+
+This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
+
+---
+
+**Developed by Refiloe**
+
+A practical Linux administration and Bash scripting project focused on learning, experimentation and continuous improvement.
