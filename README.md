@@ -35,21 +35,37 @@ Monitors filesystem disk usage and evaluates usage percentages against predefine
 
 The application displays alerts when disk usage reaches the warning or critical thresholds.
 
-### 3. Memory Usage
+### 3. CPU and Process Monitoring
+Collects processor information and monitors system load and running processes.
+
+Displays:
+- CPU model
+- Number of logical CPUs
+- Number of cores and threads
+- System load averages over 1, 5 and 15 minutes
+- Five processes with the highest reported CPU usage
+- Process IDs and memory usage percentages
+
+Uses:
+- lscpu
+- uptime
+- ps
+
+### 4. Memory Usage
 Displays available memory information using Linux memory utilities.
 
 Uses:
 - `free`
 - `/proc/meminfo` as a fallback
 
-### 4. User Information
+### 5. User Information
 Displays:
 - Current user details
 - User ID
 - Group membership
 - Logged-in users
 
-### 5. Network Information
+### 6. Network Information
 Collects basic network information, including:
 - IP addresses
 - Network interfaces
