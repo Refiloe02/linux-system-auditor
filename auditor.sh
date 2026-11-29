@@ -150,8 +150,9 @@ check_file_permissions() {
     printf '%s: %s | mode=%s | owner=%s\n' "$status" "$description" "$mode" "${owner:-unknown}"
 }
 
+# Disk space monitoring and alerts.
 check_disk_space(){
-    print_section "DISK SPACE ALERTS"
+    section "DISK SPACE ALERTS"
 
     if ! command_exists df; then
         printf 'df command is not available.\n'
@@ -183,6 +184,35 @@ check_disk_space(){
     }'
 }
 
+check_cpu_and_processes() {
+
+    section "CPU AND PROCESS MONITORING"
+
+    # Check whether lscpu is available.
+    if command_exists lscpu; then
+        printf '\nCPU INFORMATION\n'
+        lscpu | grep -E 'Model name|CPU\(s\)|Core\(s\) per socket|Thread\(s\) per core'
+    else
+        printf 'lscpu command is not available.\n'
+    fi
+
+    # Display system load averages.
+    if command_exists uptime; then
+        printf '\nSYSTEM LOAD\n'
+        uptime
+    else
+        printf 'uptime command is not available.\n'
+    fi
+
+    # Display the five processes with the highest CPU usage.
+    if command_exists ps && command_exists head; then
+        printf '\nTOP 5 CPU-CONSUMING PROCESSES\n'
+        ps -eo pid,comm,%cpu,%mem --sort=-%cpu | head -n 6
+    else
+        printf 'Process monitoring commands are not available.\n'
+    fi
+}
+
 printf '%s\n' "========================================"
 printf '%s\n' "        LINUX SYSTEM AUDIT REPORT"
 printf '%s\n' "========================================"
@@ -199,6 +229,7 @@ printf 'User ID and groups: %s\n' "$(id 2>/dev/null || printf 'Unavailable')"
 printf 'Uptime: %s\n' "$(uptime -p 2>/dev/null || uptime 2>/dev/null || printf 'Unavailable')"
 
 check_disk_space
+check_cpu_and_processes
 
 section "MEMORY USAGE"
 if command_exists free; then
